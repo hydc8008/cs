@@ -26,17 +26,19 @@ jobs:
       - run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release --verbose || true
+        run: flutter build apk --release || true
 
-      - name: Find APK files
+      - name: Collect APK
         run: |
-          echo "=== build tree (apk only) ==="
-          find build -iname "*.apk" -ls || true
-          echo "=== app/outputs ==="
-          find build/app/outputs -maxdepth 4 -type d 2>/dev/null || true
+          echo "=== all apk files ==="
+          find . -name "*.apk" -type f 2>/dev/null | head -50
+          mkdir -p out
+          find . -name "*.apk" -type f -exec cp {} out/ \; 2>/dev/null || true
+          echo "=== out dir ==="
+          ls -la out || true
 
       - uses: actions/upload-artifact@v4
         with:
           name: huangguo-vip-apk
-          path: build/**/*.apk
-          if-no-files-found: warn
+          path: out/*.apk
+          if-no-files-found: error
